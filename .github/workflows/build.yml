@@ -43,7 +43,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mbonu rbube Android
+          name: Mbonu ebube Android
           path: build/app/outputs/flutter-apk/Mbonu ebube.apk
 
   windows:
@@ -57,12 +57,12 @@ jobs:
           cache: true
 
       - name: Generate Windows platform files
-        run: flutter create --platforms=windows --project-name rbube --org com.mbonu .
+        run: flutter create --platforms=windows --project-name ebube --org com.mbonu .
 
       - name: Set window title
         shell: pwsh
         run: |
-          (Get-Content windows\runner\main.cpp) -replace 'L"rbube"', 'L"Raluch Entertainment Warehouse"' | Set-Content windows\runner\main.cpp
+          (Get-Content windows\runner\main.cpp) -replace 'L"ebube"', 'L"Raluch Entertainment Warehouse"' | Set-Content windows\runner\main.cpp
 
       - run: flutter pub get
 
@@ -72,8 +72,11 @@ jobs:
       - name: Package portable zip
         shell: pwsh
         run: |
-          Rename-Item build\windows\x64\runner\Release\ebube.exe "Mbonu ebube.exe"
-          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "Mbonu ebube Windows.zip"
+          $rel = "build\windows\x64\runner\Release"
+          $exe = Get-ChildItem $rel -Filter *.exe | Select-Object -First 1
+          Write-Host "Found exe: $($exe.Name)"
+          Rename-Item $exe.FullName "Mbonu ebube.exe"
+          Compress-Archive -Path "$rel\*" -DestinationPath "Mbonu ebube Windows.zip"
 
       - uses: actions/upload-artifact@v4
         with:
