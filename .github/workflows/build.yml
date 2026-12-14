@@ -22,7 +22,7 @@ jobs:
           cache: true
 
       - name: Generate Android platform files
-        run: flutter create --platforms=android --project-name ebube --org com.mbonu .
+        run: flutter create --platforms=android --project-name raluch_warehouse --org com.raluch .
 
       - name: Configure Android (minSdk and app name)
         run: |
@@ -39,12 +39,12 @@ jobs:
         run: flutter build apk --release
 
       - name: Rename APK
-        run: mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Mbonu ebube.apk"
+        run: mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Raluch Entertainment Warehouse.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mbonu ebube Android
-          path: build/app/outputs/flutter-apk/Mbonu ebube.apk
+          name: Raluch Entertainment Warehouse Android
+          path: build/app/outputs/flutter-apk/Raluch Entertainment Warehouse.apk
 
   windows:
     runs-on: windows-latest
@@ -57,12 +57,13 @@ jobs:
           cache: true
 
       - name: Generate Windows platform files
-        run: flutter create --platforms=windows --project-name ebube --org com.mbonu .
+        run: flutter create --platforms=windows --project-name raluch_warehouse --org com.raluch .
 
       - name: Set window title
         shell: pwsh
         run: |
-          (Get-Content windows\runner\main.cpp) -replace 'L"ebube"', 'L"Raluch Entertainment Warehouse"' | Set-Content windows\runner\main.cpp
+          (Get-Content windows\runner\main.cpp) -replace 'raluch_warehouse', 'Raluch Entertainment Warehouse' | Set-Content windows\runner\main.cpp
+          (Get-Content windows\runner\Runner.rc) -replace 'raluch_warehouse', 'Raluch Entertainment Warehouse' -replace 'com\.raluch', 'Raluch Entertainment' | Set-Content windows\runner\Runner.rc
 
       - run: flutter pub get
 
@@ -75,10 +76,10 @@ jobs:
           $rel = "build\windows\x64\runner\Release"
           $exe = Get-ChildItem $rel -Filter *.exe | Select-Object -First 1
           Write-Host "Found exe: $($exe.Name)"
-          Rename-Item $exe.FullName "Mbonu ebube.exe"
-          Compress-Archive -Path "$rel\*" -DestinationPath "Mbonu ebube Windows.zip"
+          Rename-Item $exe.FullName "Raluch Entertainment Warehouse.exe"
+          Compress-Archive -Path "$rel\*" -DestinationPath "Raluch Entertainment Warehouse Windows.zip"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Mbonu ebube Windows
-          path: Mbonu ebube Windows.zip
+          name: Raluch Entertainment Warehouse Windows
+          path: Raluch Entertainment Warehouse Windows.zip
