@@ -5,6 +5,12 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+# Version numbers: 1.0.0, 1.0.1 ... 1.0.5, then 2.0.0 ... 2.0.5, then 3.0.0 and so on.
+# It counts GitHub runs. If you want this upload to be exactly 1.0.0, set VERSION_OFFSET
+# to the run number of your LAST run (shown as "#12" at the top of the Actions page).
+env:
+  VERSION_OFFSET: 0
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -35,6 +41,21 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Use the same signing key for every build
+        shell: bash
+        run: |
+          mkdir -p ~/.android
+          echo 'MIIKhgIBAzCCCjAGCSqGSIb3DQEHAaCCCiEEggodMIIKGTCCBcAGCSqGSIb3DQEHAaCCBbEEggWtMIIFqTCCBaUGCyqGSIb3DQEMCgECoIIFQDCCBTwwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFJv74ieA3MeQevn7CCJVbk4FCi3yAgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQKQgbsoWJ4VNtRcbB2x7tMQSCBNC1fgyxLzb9QSfWbw/DkI1tqOKhv55E4aFCivIqSOuw+l0yhPlP/yeuL1YF2mc0taS9v+4PC3ygskIIQyHxXPRI52k1jdQfRm99ZlImeskpPfAbLLpZlCQnGQNg04dwBRukcZD3a84yeSOfWKq3OSB48OiBLJKDcw5skn5ZQYlq8ECkEFBT+V9PvLxx7LpXq7tz5mBWxzVeyDiy/OLReTjA0wpQlxfiGwXnYYhFIJfraTHwq0SRSvqKX898IYR3dYUohWvRzBVV1vu3OlE70cArz/WfQi4HSl6G7lJzB6RBhRlT9WouSO7KVrIiXPC+FF+7oHoG5L3x6URug4GKcOLY3y7Y6/1GO9rf+BqvlphNuKmyVXe6Cr2whcLNOC0mfqpdGQgad+XYyCb+v96y4j6Zzm4jLq94qPzxEbvHNUXJ9ozXUw12yXrQwFK6NB7IKSSJnvuJNi1Nqos66z4ohSuZzycjD+lxae+33tiuYiCIwvHuwvOPviSaia8sYFQTiASQsSL38LmiC3qObjmeRZwXV6IDQJ7bdwR0RtE6/h55XVy3TIO+lc+iEvtTY2cJdzc5aFh148IhE9edK8tvw6foa0ItuCT5bbKFbH9ul6x+MhexgIVp5ChA8MSGr5bL9dvyA7FSfeFSqoOYnEpMgRCrcMnlwa1sh0OTdnTYeFJKzEaFaCcVmEU1gD5Va1hP5ohgmWFUtRRUOi9i7OoFPjIBAxc2JcxqddCECs2W6ir5hxQwImaTgyafoh3/Syz4eq88Dhzu6B0f0uyNC+cSTeXjqStBAsuhdpjYbRshuozFxUoI/fvCes8ePIo0jwYJiGt1A77iGuJur9/w4uRbT+lqO5zpZL2h7nMCYn66R80RhgclT4Pj1pnI911O+NYYe3dGiidyrZ2OFKsIJiR/Fw7yf6gub7lnBViJp3pY6fWhTsf9Oh4ViRaRFO4bHYpcIHIoEqxdFzKeWy5uoxcyb8eB6HglKA3g9dTY0SWzY5PFYzt3QS/nWopBxcVNsaUUVoITfayuT9NfrkEEpTUowE3Fuq6gpuAkIdZ+u4LTmNDnKWhd3oCdTF/t2UpFArmq5SXtzsq+nDoImeTkPLAlyMOghDYJcgfnHJAEm7gWn7YVu7/A02E5kbAmVUQfiIldxa8Uc4rivR5E2Cjd0Jf/C0cp4H1dXJ3NM5VHFR9y2OLQEe+3kBbM2i3/JU7vom/qzao7CgG/qLcS43FbwEOTEuhIp/JNb4rr/6DdGEvK2IcH+XsftArqecNyXAbp93i/d0MlI1BDZN7ieqfNA04Od5lfhtCESIBpcEis7NhEqAr+gV3+mMuNXcBPAV66nJeGis1H5x7CutZj27KG3oleAJRY0J+04prgmimdj/EbergH/5zTWWs5f4iEAsz+04GWOADf27JmphQbB2srFu0aHgVeSZJqP9XbW9KezqIh0FU1XlZzyX3zFYynrGuPhCFvSEXf7LSPd7edp6knUUVfU6L49kMa6QtQMdM8VcQL6NMghleHHXQwLq6dc1HEFJnqRw7bXw8OL4yc19uGhtJ6Qm2WcT28UsmTdcIIBrrmVVdY3ttfNmf4Q0/EwEXss6inTjfuOvWRq4tU3ohhTZ5r3eH9NBCW3QgfmK10NqzLml37LjFSMC0GCSqGSIb3DQEJFDEgHh4AYQBuAGQAcgBvAGkAZABkAGUAYgB1AGcAawBlAHkwIQYJKoZIhvcNAQkVMRQEElRpbWUgMTc5NzM0NzA2MTQ2NTCCBFEGCSqGSIb3DQEHBqCCBEIwggQ+AgEAMIIENwYJKoZIhvcNAQcBMGYGCSqGSIb3DQEFDTBZMDgGCSqGSIb3DQEFDDArBBRaljHCtB4e04ozlWW99dj3DHKXtQICJxACASAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEHBWFa6HbtzBLYjAKp3CVuyAggPAwHebzn901uO9UEHs0FygdTWIebv+EJuaFAZgX8lMIN//nG7H+zAe6Yw6Tk3FfDTH4A2TBcPrSTIQGpsMpX9ooRlJsA3Qlqg5x4pq+pSugDw2GaxAGzCchboYkduK7uUHHbexlXqOBFgZ3NtMqDrRbRMUaneLAm99E/5rAFPbG4HEChlZMX4sNZzBIUr5deoKXkLcbNe90/kChZfMKnwGQsudTf/Rh/eTqsR9jsuQL/zkrqRvJck4A308h4wybNLrNm+Vy28Mjgk7LgmOgL5Cq9JP77GE9HNclg7N0n8VckNPmmn/DIk0lz/qLLqw+TIIuKS4nhkOx/hSu3wj0mDptMheqhu3WL1nzczirePrEPUG7BIukt0+/h5rN1jPzKjfjWUp0Y7czuXvLLHX7Katx6sranTDM9hBdeEDUonJM+ckt2EoFvHjTbsTF4HjCwjNAJ0vaSf79DWEVKwifqpDCungIOA6RbHNDXQzpXL+l4W5vqPuq52055qDDAtCGkp11WA6jm0o6evt+MfmdA9UWiSYYmCRT2UkiKU9Sam9KWhbEwkf8nzXDpTo7tuKjRDJxW/x+IbzqOsIwEx8f8hozTZ502Vv8rdQB+eT34AKjzhFbz/F1SkAazKFwKyov1Int96uJoCKNz4rCo7W5sp2bf6g8QDkqzcGs1cmS9VHr7fHZAWIfWWMDDsyDjTA/txWcGh5IQkbJWZwxZvNXSmL8UT7VS1TDb1yro4RsmtIa6u99yfcwr9JkjmAt+7CI+k2hUw1uTc0qKHgMeCTlXZYn047AmOaSVF7tPqGVWXNrVASyfsU+JiN7MusTgFZiySvZc3H8nNk9dfEj6FZjZqMqO8grSFzgD/w1BJ3JmC5r9yJ0XEKb1tU/Fo1XozTHCFNAQuwoIRKGZUV+n2f00Y1ZSfH2/77VffgCXabH4e5ER314um5jxkd6Y3z4nn8LY3T7Dri48JjIOF/ugTNsrCe7XTWWnJaHS2ullhpLoqGsIY2rtDm1TE3OjurUqkx/cu59Xr8RnXuw0qAx59bo1Vi4uoym+Cm+cB2yMwZxPW/EwHJrkMQAFEkCEBwY+ZkT/NGK9HQQVCzNTa8Ma6fG7I4oSwifClbXrLU1C2lizYjVi+k4Avwzi+yl6eEZAgbY7xu2HPCTcr4kV0aZbRxAu1EvqWzIV2SUO6oCKtVgykNaREmA7M3f9C/DrSg6A3BaG/tNgJD6cyE59QWlvEGBWcC2/ZSFCYWvD8hCbAMS/cpGhckSSVub2yavyRoTi3jG6pmME0wMTANBglghkgBZQMEAgEFAAQgsMt6CNqyf4MEjCOWclIDnAC26OKPexi0LMzocGRLjQkEFCqosN2O9wzIrttTHhwnCh4XuavjAgInEA==' | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android | grep -i "fingerprint\|androiddebugkey"
+
+      - name: Work out the version number
+        shell: bash
+        run: |
+          N=$(( ${{ github.run_number }} - ${{ env.VERSION_OFFSET }} - 1 ))
+          [ "$N" -lt 0 ] && N=0
+          echo "BUILD_NAME=$(( 1 + N / 6 )).0.$(( N % 6 ))" >> "$GITHUB_ENV"
+          echo "BUILD_CODE=$(( ${{ github.run_number }} + 100 ))" >> "$GITHUB_ENV"
+
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name raluch_warehouse --org com.raluch .
 
@@ -49,9 +70,20 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           if [ -f android/app/build.gradle.kts ]; then sed -i '/release {/a\            isMinifyEnabled = false\n            isShrinkResources = false' android/app/build.gradle.kts; fi
           if [ -f android/app/build.gradle ]; then sed -i '/release {/a\            minifyEnabled false\n            shrinkResources false' android/app/build.gradle; fi
-
       - name: Allow internet access in the Android release build
         run: sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - name: Allow notifications in the Android release build
+        run: |
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' android/app/build.gradle.kts
+            printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+          fi
+          if [ -f android/app/build.gradle ]; then
+            sed -i 's/compileOptions {/compileOptions {\n        coreLibraryDesugaringEnabled true/' android/app/build.gradle
+            printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> android/app/build.gradle
+          fi
 
       - name: Turn off the Android lint-vital check (it crashes on plugin code)
         run: |
@@ -75,7 +107,7 @@ jobs:
       - run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-name=$BUILD_NAME --build-number=$BUILD_CODE
 
       - name: Rename APK
         run: mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Raluch Entertainment Warehouse.apk"
@@ -108,6 +140,19 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Windows has no phone notifications (use an empty stand-in)
+        shell: bash
+        run: |
+          sed -i '/flutter_local_notifications/d' pubspec.yaml
+          cat > lib/notify.dart <<'DART'
+          class Notifier {
+            Future<void> init() async {}
+            Future<void> show(int id, String title, String body) async {}
+          }
+
+          final notifier = Notifier();
+          DART
 
       - name: Generate Windows platform files
         run: flutter create --platforms=windows --project-name raluch_warehouse --org com.raluch .
