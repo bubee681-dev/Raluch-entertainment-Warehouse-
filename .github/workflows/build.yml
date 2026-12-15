@@ -48,7 +48,15 @@ jobs:
             fi
           done
           sed -i 's/android:label="[^"]*"/android:label="Raluch Entertainment Warehouse"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-feature android:name="android.hardware.camera" android:required="false"/>\n    <application#' android/app/src/main/AndroidManifest.xml
 
+      - name: Download handwriting font
+        shell: bash
+        run: |
+          mkdir -p assets/fonts
+          if curl -fL -o assets/fonts/Caveat.ttf "https://github.com/google/fonts/raw/main/ofl/caveat/Caveat%5Bwght%5D.ttf"; then
+            printf '\n  fonts:\n    - family: Caveat\n      fonts:\n        - asset: assets/fonts/Caveat.ttf\n' >> pubspec.yaml
+          fi
       - run: flutter pub get
 
       - name: Build release APK
@@ -97,6 +105,13 @@ jobs:
           (Get-Content windows\runner\main.cpp) -replace 'raluch_warehouse', 'Raluch Entertainment Warehouse' | Set-Content windows\runner\main.cpp
           (Get-Content windows\runner\Runner.rc) -replace 'raluch_warehouse', 'Raluch Entertainment Warehouse' -replace 'com\.raluch', 'Raluch Entertainment' | Set-Content windows\runner\Runner.rc
 
+      - name: Download handwriting font
+        shell: bash
+        run: |
+          mkdir -p assets/fonts
+          if curl -fL -o assets/fonts/Caveat.ttf "https://github.com/google/fonts/raw/main/ofl/caveat/Caveat%5Bwght%5D.ttf"; then
+            printf '\n  fonts:\n    - family: Caveat\n      fonts:\n        - asset: assets/fonts/Caveat.ttf\n' >> pubspec.yaml
+          fi
       - run: flutter pub get
 
       - name: Build Windows release
