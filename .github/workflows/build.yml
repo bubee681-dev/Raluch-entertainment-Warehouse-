@@ -132,7 +132,6 @@ jobs:
           cp "build/app/outputs/flutter-apk/Raluch Entertainment Warehouse.apk" RaluchWarehouse.apk
           gh release create "build-$BUILD_CODE" RaluchWarehouse.apk --repo "${{ github.repository }}" --title "Version $BUILD_NAME" --notes "Raluch Entertainment Warehouse $BUILD_NAME" --latest \
             || gh release upload "build-$BUILD_CODE" RaluchWarehouse.apk --repo "${{ github.repository }}" --clobber
-
   windows:
     runs-on: windows-latest
     steps:
@@ -178,6 +177,7 @@ jobs:
         shell: bash
         run: |
           sed -i '/ota_update/d' pubspec.yaml
+          sed -i '/permission_handler/d' pubspec.yaml
           cat > lib/apk_install.dart <<'DART'
           Future<void> downloadAndInstall(
             String url, {
