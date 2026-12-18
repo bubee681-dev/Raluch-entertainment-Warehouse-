@@ -90,6 +90,9 @@ jobs:
             sed -i 's/compileOptions {/compileOptions {\n        coreLibraryDesugaringEnabled true/' android/app/build.gradle
             printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> android/app/build.gradle
           fi
+      - name: Allow voice entry (microphone)
+        run: sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application#' android/app/src/main/AndroidManifest.xml
+
       - name: Turn off the Android lint-vital check (it crashes on plugin code)
         run: |
           mkdir -p ~/.gradle/init.d
