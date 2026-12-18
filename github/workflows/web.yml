@@ -1,0 +1,60 @@
+name: Build web app (iPhone / any browser)
+
+# Publishes the app as a free website on GitHub Pages. iPhone users open the
+# link in Safari and tap Share > Add to Home Screen. Runs on every push.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract app zip if it was uploaded as a zip
+        shell: bash
+        run: |
+          for f in *.zip; do [ -f "$f" ] && unzip -oq "$f" -d . ; done
+          if [ ! -f pubspec.yaml ]; then
+            p=$(find . -maxdepth 3 -name pubspec.yaml -not -path './.git/*' | head -n 1)
+            [ -n "$p" ] && cp -a "$(dirname "$p")"/. .
+          fi
+      - name: Check app code is in the repo
+        shell: bash
+        run: test -f lib/screens/home.dart && test -f pubspec.yaml
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Add the web platform files
+        run: flutter create . --platforms=web --project-name raluch_warehouse --org com.raluch
+      - name: Name and iPhone home-screen settings
+        run: |
+          sed -i 's#<title>.*</title>#<title>Raluch Warehouse</title>#' web/index.html
+          sed -i 's#<head>#<head>\n  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="mobile-web-app-capable" content="yes">\n  <meta name="apple-mobile-web-app-title" content="Raluch Warehouse">#' web/index.html
+          sed -i 's#"name": *"[^"]*"#"name": "Raluch Entertainment Warehouse"#; s#"short_name": *"[^"]*"#"short_name": "Raluch Warehouse"#' web/manifest.json
+      - run: flutter pub get
+      - name: Build
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  deploy:
+    needs: web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
